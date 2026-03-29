@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BloodLink — Mobile Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blood:       #C8102E;
+    --blood-deep:  #8B0000;
+    --blood-glow:  rgba(200,16,46,0.18);
+    --bg:          #0B0C0E;
+    --surface:     #111317;
+    --surface2:    #181B20;
+    --surface3:    #1E2229;
+    --border:      rgba(255,255,255,0.07);
+    --border-red:  rgba(200,16,46,0.3);
+    --text:        #F2F4F8;
+    --text-muted:  #7A8191;
+    --text-dim:    #4A505C;
+    --urgent:      #FF6B35;
+    --fulfilled:   #2ECC71;
+    --font-head:   'Syne', sans-serif;
+    --font-body:   'DM Sans', sans-serif;
+    --r:           16px;
+    --r-sm:        10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a1c20;
+    font-family: var(--font-body);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  /* ─── PHONE FRAME ──────────────────────────────────── */
+  .phone-frame {
+    width: 375px;
+    min-height: 812px;
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.1),
+      0 40px 80px rgba(0,0,0,0.7),
+      inset 0 0 0 1px rgba(0,0,0,0.8);
+    flex-shrink: 0;
+  }
+
+  /* Notch */
+  .phone-notch {
+    width: 120px; height: 34px;
+    background: #000;
+    border-radius: 0 0 20px 20px;
+    margin: 0 auto;
+    position: relative; z-index: 10;
+  }
+
+  /* ─── STATUS BAR ────────────────────────────────────── */
+  .status-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 24px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .status-bar-right { display: flex; align-items: center; gap: 6px; }
+  .battery {
+    width: 24px; height: 12px;
+    border: 1.5px solid var(--text);
+    border-radius: 3px;
+    position: relative;
+    padding: 2px;
+  }
+  .battery::after {
+    content: '';
+    position: absolute;
+    right: -5px; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 6px;
+    background: var(--text);
+    border-radius: 0 1px 1px 0;
+  }
+  .battery-fill {
+    height: 100%; width: 70%;
+    background: var(--fulfilled);
+    border-radius: 1px;
+  }
+
+  /* ─── SCREEN CONTENT ────────────────────────────────── */
+  .screen {
+    padding: 0 0 32px;
+    overflow: hidden;
+  }
+
+  /* ─── TOP HEADER ────────────────────────────────────── */
+  .mob-header {
+    padding: 12px 20px 20px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .mob-greeting {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-bottom: 2px;
+  }
+  .mob-name {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .mob-name span { color: var(--blood); }
+  .mob-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blood), var(--blood-deep));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 800;
+    color: white;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .mob-avatar .notif-dot {
+    position: absolute; top: 0; right: 0;
+    width: 11px; height: 11px;
+    background: var(--blood);
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+  /* ─── ALERT BANNER ──────────────────────────────────── */
+  .alert-banner {
+    margin: 0 16px 20px;
+    background: linear-gradient(135deg, rgba(200,16,46,0.15), rgba(200,16,46,0.06));
+    border: 1px solid var(--border-red);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .alert-icon {
+    width: 38px; height: 38px;
+    background: rgba(200,16,46,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+  .alert-text {}
+  .alert-title {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .alert-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .alert-sub strong { color: #F87171; }
+  .alert-arrow {
+    margin-left: auto;
+    color: var(--text-dim);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* ─── STATS ROW ─────────────────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 0 16px 20px;
+  }
+  .mob-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .mob-stat.red-stat {
+    background: linear-gradient(135deg, rgba(200,16,46,0.12), rgba(200,16,46,0.04));
+    border-color: var(--border-red);
+  }
+  .mob-stat-icon { font-size: 20px; margin-bottom: 6px; }
+  .mob-stat-val {
+    font-family: var(--font-head);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+  .mob-stat-val.red { color: #F87171; }
+  .mob-stat-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── SECTION HEADING ────────────────────────────────── */
+  .section-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px 12px;
+  }
+  .section-heading {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .see-all {
+    font-size: 12px;
+    color: var(--blood);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ─── BLOOD TYPE FILTER ──────────────────────────────── */
+  .bt-scroll {
+    display: flex; gap: 8px;
+    padding: 0 20px 18px;
+    overflow-x: auto;
+  }
+  .bt-scroll::-webkit-scrollbar { display: none; }
+  .bt-chip {
+    padding: 7px 16px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .bt-chip.active {
+    background: linear-gradient(135deg, var(--blood), var(--blood-deep));
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 2px 12px rgba(200,16,46,0.35);
+  }
+
+  /* ─── REQUEST CARDS ──────────────────────────────────── */
+  .mob-cards {
+    padding: 0 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .mob-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  .mob-card.active-card { border-color: rgba(255,107,53,0.22); }
+  .mob-card.fulfilled-card { opacity: 0.6; }
+
+  .mob-card-top {
+    display: flex; align-items: stretch;
+  }
+  .mob-blood-col {
+    width: 58px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(200,16,46,0.08);
+    border-right: 1px solid var(--border-red);
+    padding: 14px 6px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .mob-blood-type {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 800;
+    color: #F87171;
+    line-height: 1;
+  }
+  .mob-blood-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blood);
+    margin-top: 3px;
+  }
+  .mob-card-body {
+    flex: 1;
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .mob-card-row1 {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .mob-card-title {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .mob-tag {
+    padding: 3px 9px;
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .mob-tag.urgent { background: rgba(255,107,53,0.15); color: var(--urgent); border: 1px solid rgba(255,107,53,0.25); }
+  .mob-tag.fulfilled { background: rgba(46,204,113,0.12); color: var(--fulfilled); border: 1px solid rgba(46,204,113,0.2); }
+  .mob-tag.active { background: rgba(46,204,113,0.1); color: var(--fulfilled); border: 1px solid rgba(46,204,113,0.18); }
+
+  .mob-hospital {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .mob-hospital-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .mob-units-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mob-units-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mob-units-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--blood), #E8192A);
+  }
+  .mob-units-fill.green { background: linear-gradient(90deg, var(--fulfilled), #27ae60); }
+  .mob-units-text { font-size: 11px; font-weight: 600; color: var(--text-dim); }
+
+  .mob-card-actions {
+    display: flex; gap: 8px;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .mob-action-primary {
+    flex: 1;
+    padding: 10px;
+    background: linear-gradient(135deg, var(--blood), var(--blood-deep));
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(200,16,46,0.3);
+    text-align: center;
+  }
+  .mob-action-secondary {
+    flex: 1;
+    padding: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  /* ─── BOTTOM NAV ─────────────────────────────────────── */
+  .mob-nav {
+    position: sticky; bottom: 0;
+    background: rgba(17,19,23,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 10px 0 24px;
+    margin-top: 24px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+  .nav-item-icon {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim);
+    position: relative;
+  }
+  .nav-item-icon svg { width: 22px; height: 22px; }
+  .nav-item.active .nav-item-icon { color: var(--blood); }
+  .nav-item-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .nav-item.active .nav-item-label { color: var(--blood); }
+  .nav-center-btn {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+  .nav-plus {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--blood), var(--blood-deep));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(200,16,46,0.4);
+    margin-top: -18px;
+    color: white;
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1;
+  }
+  .nav-center-btn .nav-item-label { color: var(--blood); font-weight: 600; }
+
+  /* ─── LABEL SECTION ─────────────────────────────────── */
+  .page-label {
+    text-align: center;
+    padding: 20px 0 10px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: var(--blood);
+    margin: 0 auto 12px;
+    border-radius: 1px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── PHONE 1: HOME / DASHBOARD ─────────────────────── -->
+<div>
+  <p class="page-label">Home Screen</p>
+  <div class="divider"></div>
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-bar-right">
+        <svg width="15" height="12" viewBox="0 0 15 12" fill="white"><rect x="0" y="6" width="3" height="6" rx="1"/><rect x="4" y="4" width="3" height="8" rx="1"/><rect x="8" y="2" width="3" height="10" rx="1"/><rect x="12" y="0" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <div class="battery"><div class="battery-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <!-- Header -->
+      <div class="mob-header">
+        <div>
+          <p class="mob-greeting">Good day,</p>
+          <p class="mob-name">Abdul <span>🩸</span></p>
+        </div>
+        <div class="mob-avatar">
+          A
+          <span class="notif-dot"></span>
+        </div>
+      </div>
+
+      <!-- Alert Banner -->
+      <div class="alert-banner">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-text">
+          <p class="alert-title">1 Request Near You</p>
+          <p class="alert-sub">O+ blood needed · <strong>Urgent</strong></p>
+        </div>
+        <span class="alert-arrow">›</span>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="mob-stat red-stat">
+          <div class="mob-stat-icon">🔴</div>
+          <div class="mob-stat-val red">1</div>
+          <div class="mob-stat-label">Nearby</div>
+        </div>
+        <div class="mob-stat">
+          <div class="mob-stat-icon">💉</div>
+          <div class="mob-stat-val">0</div>
+          <div class="mob-stat-label">Donated</div>
+        </div>
+        <div class="mob-stat">
+          <div class="mob-stat-icon">❤️</div>
+          <div class="mob-stat-val">0</div>
+          <div class="mob-stat-label">Impacted</div>
+        </div>
+      </div>
+
+      <!-- Section heading + filter chips -->
+      <div class="section-row">
+        <h2 class="section-heading">Open Requests</h2>
+        <span class="see-all">See all</span>
+      </div>
+      <div class="bt-scroll">
+        <div class="bt-chip active">All (2)</div>
+        <div class="bt-chip">O+</div>
+        <div class="bt-chip">B+</div>
+        <div class="bt-chip">A+</div>
+        <div class="bt-chip">AB+</div>
+        <div class="bt-chip">O−</div>
+      </div>
+
+      <!-- Cards -->
+      <div class="mob-cards">
+
+        <!-- Card 1 — Active -->
+        <div class="mob-card active-card">
+          <div class="mob-card-top">
+            <div class="mob-blood-col">
+              <div class="mob-blood-type">O+</div>
+              <div class="mob-blood-dot"></div>
+            </div>
+            <div class="mob-card-body">
+              <div class="mob-card-row1">
+                <span class="mob-card-title">J</span>
+                <span class="mob-tag urgent">Urgent</span>
+              </div>
+              <div class="mob-hospital">
+                <span class="mob-hospital-dot"></span>
+                Al-Falah Hospital
+              </div>
+              <div class="mob-hospital" style="margin-top:1px">
+                <span class="mob-hospital-dot"></span>
+                3/27/2026, 11:09 AM
+              </div>
+              <div class="mob-units-row">
+                <span style="font-size:11px;color:var(--text-dim)">Units:</span>
+                <div class="mob-units-bar"><div class="mob-units-fill" style="width:0%"></div></div>
+                <span class="mob-units-text">0/1</span>
+              </div>
+            </div>
+          </div>
+          <div class="mob-card-actions">
+            <div class="mob-action-primary">✓ Mark Fulfilled</div>
+            <div class="mob-action-secondary">Close</div>
+          </div>
+        </div>
+
+        <!-- Card 2 — Fulfilled -->
+        <div class="mob-card fulfilled-card">
+          <div class="mob-card-top">
+            <div class="mob-blood-col">
+              <div class="mob-blood-type">B+</div>
+              <div class="mob-blood-dot"></div>
+            </div>
+            <div class="mob-card-body">
+              <div class="mob-card-row1">
+                <span class="mob-card-title">ddd</span>
+                <span class="mob-tag fulfilled">Fulfilled</span>
+              </div>
+              <div class="mob-hospital">
+                <span class="mob-hospital-dot"></span>
+                Aga Khan Stat Lab
+              </div>
+              <div class="mob-hospital" style="margin-top:1px">
+                <span class="mob-hospital-dot"></span>
+                3/26/2026, 9:58 AM
+              </div>
+              <div class="mob-units-row">
+                <span style="font-size:11px;color:var(--text-dim)">Units:</span>
+                <div class="mob-units-bar"><div class="mob-units-fill green" style="width:100%"></div></div>
+                <span class="mob-units-text">1/1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="mob-nav">
+      <div class="nav-item active">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </div>
+        <span class="nav-item-label">Home</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        </div>
+        <span class="nav-item-label">Map</span>
+      </div>
+      <div class="nav-center-btn">
+        <div class="nav-plus">+</div>
+        <span class="nav-item-label">Request</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <span class="nav-item-label">Alerts</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span class="nav-item-label">Profile</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PHONE 2: REQUEST DETAIL SCREEN ─────────────────── -->
+<div>
+  <p class="page-label">Request Detail</p>
+  <div class="divider"></div>
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-bar-right">
+        <svg width="15" height="12" viewBox="0 0 15 12" fill="white"><rect x="0" y="6" width="3" height="6" rx="1"/><rect x="4" y="4" width="3" height="8" rx="1"/><rect x="8" y="2" width="3" height="10" rx="1"/><rect x="12" y="0" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <div class="battery"><div class="battery-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <!-- Back nav -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 16px 16px">
+        <div style="display:flex;align-items:center;gap:6px;color:var(--blood);font-size:14px;font-weight:600;cursor:pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          Requests
+        </div>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--text)">Details</div>
+        <div style="width:60px"></div>
+      </div>
+
+      <!-- Hero Blood Type -->
+      <div style="text-align:center;padding:12px 20px 24px">
+        <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,rgba(200,16,46,0.2),rgba(200,16,46,0.06));border:2px solid var(--border-red);display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto 14px">
+          <span style="font-family:var(--font-head);font-size:30px;font-weight:800;color:#F87171;line-height:1">O+</span>
+          <span style="font-size:10px;color:var(--text-dim);margin-top:2px">blood type</span>
+        </div>
+        <p style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px">JQK</p>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(255,107,53,0.12);border:1px solid rgba(255,107,53,0.25);border-radius:50px">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--urgent);animation:pulse 1.5s ease-in-out infinite"></div>
+          <span style="font-size:12px;font-weight:700;color:var(--urgent);letter-spacing:.5px;text-transform:uppercase">Urgent · Active</span>
+        </div>
+      </div>
+
+      <!-- Info Cards -->
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px">
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:10px;font-weight:700">Request Info</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;color:var(--text-muted)">Hospital</span>
+              <span style="font-size:13px;font-weight:600;color:var(--text)">Al-Falah Hospital</span>
+            </div>
+            <div style="height:1px;background:var(--border)"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;color:var(--text-muted)">Posted</span>
+              <span style="font-size:13px;font-weight:600;color:var(--text)">Mar 27, 2026</span>
+            </div>
+            <div style="height:1px;background:var(--border)"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;color:var(--text-muted)">Units needed</span>
+              <span style="font-size:13px;font-weight:600;color:var(--text)">1 unit</span>
+            </div>
+            <div style="height:1px;background:var(--border)"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;color:var(--text-muted)">Status</span>
+              <span style="font-size:12px;font-weight:700;color:var(--urgent);background:rgba(255,107,53,0.12);padding:3px 10px;border-radius:50px;border:1px solid rgba(255,107,53,0.2)">0/1 fulfilled</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Units progress -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+            <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);font-weight:700">Fulfillment</p>
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600">0 of 1 units</span>
+          </div>
+          <div style="height:8px;background:var(--surface3);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:0%;background:linear-gradient(90deg,var(--blood),#E8192A);border-radius:4px"></div>
+          </div>
+          <p style="font-size:12px;color:var(--text-dim);margin-top:8px">Be the first to respond to this request.</p>
+        </div>
+
+        <!-- Activity -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px">
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:12px;font-weight:700">Activity (1)</p>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:8px;background:rgba(200,16,46,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px">📋</div>
+            <div>
+              <p style="font-size:13px;color:var(--text);font-weight:500;margin-bottom:2px">Request created</p>
+              <p style="font-size:12px;color:var(--text-dim)">Mar 27, 2026 · 11:09 AM</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky bottom actions -->
+    <div style="padding:16px 16px 34px;border-top:1px solid var(--border);background:var(--bg);margin-top:16px;display:flex;gap:10px">
+      <button style="flex:1;padding:14px;background:linear-gradient(135deg,var(--blood),var(--blood-deep));border:none;border-radius:14px;color:white;font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(200,16,46,0.4)">✓ Mark as Fulfilled</button>
+      <button style="width:52px;height:52px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text-muted);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PHONE 3: PROFILE SCREEN ───────────────────────── -->
+<div>
+  <p class="page-label">Profile Screen</p>
+  <div class="divider"></div>
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-bar-right">
+        <svg width="15" height="12" viewBox="0 0 15 12" fill="white"><rect x="0" y="6" width="3" height="6" rx="1"/><rect x="4" y="4" width="3" height="8" rx="1"/><rect x="8" y="2" width="3" height="10" rx="1"/><rect x="12" y="0" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <div class="battery"><div class="battery-fill"></div></div>
+      </div>
+    </div>
+    <div class="screen">
+      <!-- Profile header -->
+      <div style="padding:12px 20px 24px;text-align:center">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--blood),var(--blood-deep));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-family:var(--font-head);font-size:28px;font-weight:800;color:white;box-shadow:0 0 0 4px rgba(200,16,46,0.2)">A</div>
+        <p style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px">Abdul</p>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 14px;background:rgba(200,16,46,0.1);border:1px solid var(--border-red);border-radius:50px">
+          <span style="font-size:14px;font-weight:800;color:#F87171;font-family:var(--font-head)">B+</span>
+          <span style="font-size:11px;color:var(--text-dim)">Blood Type</span>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 20px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 10px;text-align:center">
+          <p style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text);line-height:1;margin-bottom:4px">0</p>
+          <p style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;font-weight:600">Donations</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 10px;text-align:center">
+          <p style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text);line-height:1;margin-bottom:4px">0</p>
+          <p style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;font-weight:600">Impacted</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 10px;text-align:center">
+          <p style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--fulfilled);line-height:1;margin-bottom:4px">✓</p>
+          <p style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;font-weight:600">Eligible</p>
+        </div>
+      </div>
+
+      <!-- Menu items -->
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);padding:12px 16px 8px;font-weight:700">Account</p>
+          ${['Edit Profile','Notifications','Blood Type','Location'].map((item,i,arr) => `
+          <div style="display:flex;align-items:center;padding:13px 16px;border-top:1px solid var(--border);cursor:pointer">
+            <span style="font-size:14px;color:var(--text);font-weight:500;flex:1">${item}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>`).join('')}
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);padding:12px 16px 8px;font-weight:700">Support</p>
+          ${['Help Center','Privacy Policy','Log Out'].map((item) => `
+          <div style="display:flex;align-items:center;padding:13px 16px;border-top:1px solid var(--border);cursor:pointer">
+            <span style="font-size:14px;color:${item==='Log Out'?'#F87171':'var(--text)'};font-weight:500;flex:1">${item}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${item==='Log Out'?'#F87171':'var(--text-dim)'}" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="mob-nav" style="margin-top:20px">
+      <div class="nav-item">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </div>
+        <span class="nav-item-label">Home</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        </div>
+        <span class="nav-item-label">Map</span>
+      </div>
+      <div class="nav-center-btn">
+        <div class="nav-plus">+</div>
+        <span class="nav-item-label">Request</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+        </div>
+        <span class="nav-item-label">Alerts</span>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-item-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span class="nav-item-label">Profile</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

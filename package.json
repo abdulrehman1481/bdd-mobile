@@ -1,0 +1,53 @@
+{
+  "name": "bdd-mobile",
+  "version": "0.1.0",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "expo start --clear",
+    "start:tunnel": "expo start --host tunnel --clear",
+    "android": "expo run:android",
+    "android:open": "expo start --android --clear",
+    "android:tunnel": "expo start --host tunnel --clear",
+    "android:device": "set PATH=%LOCALAPPDATA%\\Android\\Sdk\\platform-tools;%PATH% && npx expo run:android --device",
+    "android:device:clean": "set PATH=%LOCALAPPDATA%\\Android\\Sdk\\platform-tools;%PATH% && npx expo run:android --device --variant debug",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "android:phone": "powershell -ExecutionPolicy Bypass -File ./scripts/run-android-device.ps1",
+    "typecheck": "tsc --noEmit",
+    "doctor": "expo doctor",
+    "build": "eas build",
+    "build:android": "eas build --platform android",
+    "build:ios": "eas build --platform ios",
+    "submit": "eas submit"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^14.0.3",
+    "@react-native-async-storage/async-storage": "1.23.1",
+    "@react-native-community/datetimepicker": "8.0.1",
+    "@react-navigation/bottom-tabs": "^6.5.20",
+    "@react-navigation/native": "^6.1.17",
+    "@react-navigation/native-stack": "^6.9.26",
+    "axios": "^1.6.5",
+    "expo": "^51.0.0",
+    "expo-constants": "~16.0.2",
+    "expo-location": "~17.0.1",
+    "expo-notifications": "~0.28.19",
+    "expo-status-bar": "^1.11.1",
+    "expo-task-manager": "^11.7.4",
+    "react": "^18.2.0",
+    "react-native": "0.74.5",
+    "react-native-gesture-handler": "~2.16.1",
+    "react-native-maps": "1.14.0",
+    "react-native-paper": "^5.12.0",
+    "react-native-safe-area-context": "4.10.5",
+    "react-native-screens": "3.31.1",
+    "react-native-webview": "13.8.6"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@types/react": "~18.2.79",
+    "@types/react-native": "^0.73.0",
+    "typescript": "~5.3.3"
+  }
+}
